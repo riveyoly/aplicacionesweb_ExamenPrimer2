@@ -1,0 +1,212 @@
+<div class="container py-4">
+  <div class="mb-3">
+    <h1 class="h3 mb-0">Asignaciones</h1>
+    <p class="text-body-secondary mb-0">Asigne empleados a los departamentos y consulte quién trabaja en cada uno.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Formulario para asignar -->
+    <div class="col-lg-4">
+      <section class="card border-0 shadow-sm" aria-labelledby="titulo-asignar">
+        <div class="card-body">
+          <h2 id="titulo-asignar" class="h5 mb-3">Asignar empleado</h2>
+
+          @if (errorGeneral()) {
+            <div #resumen class="alert alert-danger py-2" role="alert" tabindex="-1">{{ errorGeneral() }}</div>
+          }
+
+          <form [formGroup]="formulario" (ngSubmit)="asignar()" novalidate>
+            <div class="mb-3">
+              <label for="empleadoId" class="form-label">Empleado</label>
+              <select
+                id="empleadoId"
+                class="form-select"
+                formControlName="empleadoId"
+                [class.is-invalid]="invalido('empleadoId')"
+                [attr.aria-invalid]="invalido('empleadoId')"
+                aria-describedby="empleadoId-error"
+              >
+                <option [ngValue]="null" disabled>
+                  {{ cargandoCatalogos() ? 'Cargando…' : 'Seleccione un empleado' }}
+                </option>
+                @for (e of empleados(); track e.empleadoId) {
+                  <option [ngValue]="e.empleadoId">{{ e.apellido }} {{ e.nombre }}</option>
+                }
+              </select>
+              <div id="empleadoId-error" class="invalid-feedback">
+                {{ invalido('empleadoId') ? mensaje('empleadoId') : '' }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="departamentoId" class="form-label">Departamento</label>
+              <select
+                id="departamentoId"
+                class="form-select"
+                formControlName="departamentoId"
+                [class.is-invalid]="invalido('departamentoId')"
+                [attr.aria-invalid]="invalido('departamentoId')"
+                aria-describedby="departamentoId-ayuda departamentoId-error"
+              >
+                <option [ngValue]="null" disabled>
+                  {{ cargandoCatalogos() ? 'Cargando…' : 'Seleccione un departamento' }}
+                </option>
+                @for (d of departamentos(); track d.departamentoId) {
+                  <option [ngValue]="d.departamentoId" [disabled]="departamentosDelEmpleado().has(d.nombre)">
+                    {{ d.nombre }}{{ departamentosDelEmpleado().has(d.nombre) ? ' (ya asignado)' : '' }}
+                  </option>
+                }
+              </select>
+              <div id="departamentoId-ayuda" class="form-text">
+                Los departamentos donde el empleado ya está asignado aparecen deshabilitados.
+              </div>
+              <div id="departamentoId-error" class="invalid-feedback">
+                {{ invalido('departamentoId') ? mensaje('departamentoId') : '' }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="cargo" class="form-label">Cargo</label>
+              <input
+                id="cargo"
+                type="text"
+                class="form-control"
+                formControlName="cargo"
+                maxlength="100"
+                autocomplete="organization-title"
+                [class.is-invalid]="invalido('cargo')"
+                [attr.aria-invalid]="invalido('cargo')"
+                aria-describedby="cargo-ayuda cargo-error"
+              />
+              <div id="cargo-ayuda" class="form-text">Ejemplo: Analista, Jefe de área.</div>
+              <div id="cargo-error" class="invalid-feedback">
+                {{ invalido('cargo') ? mensaje('cargo') : '' }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="fechaAsignacion" class="form-label">Fecha de asignación</label>
+              <input
+                id="fechaAsignacion"
+                type="date"
+                class="form-control"
+                formControlName="fechaAsignacion"
+                [max]="hoy"
+                [class.is-invalid]="invalido('fechaAsignacion')"
+                [attr.aria-invalid]="invalido('fechaAsignacion')"
+                aria-describedby="fechaAsignacion-error"
+              />
+              <div id="fechaAsignacion-error" class="invalid-feedback">
+                {{ invalido('fechaAsignacion') ? mensaje('fechaAsignacion') : '' }}
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" [disabled]="guardando()">
+              @if (guardando()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Asignando…
+              } @else {
+                Asignar
+              }
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- Lista de asignaciones -->
+    <div class="col-lg-8">
+      <form class="row g-2 align-items-end mb-3" [formGroup]="filtros" aria-label="Filtrar asignaciones">
+        <div class="col-sm-5">
+          <label for="filtro-departamento" class="form-label small mb-1">Departamento</label>
+          <select id="filtro-departamento" class="form-select" formControlName="departamento">
+            <option [ngValue]="null">Todos los departamentos</option>
+            @for (d of departamentos(); track d.departamentoId) {
+              <option [ngValue]="d.departamentoId">{{ d.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-5">
+          <label for="filtro-empleado" class="form-label small mb-1">Empleado</label>
+          <select id="filtro-empleado" class="form-select" formControlName="empleado">
+            <option [ngValue]="null">Todos los empleados</option>
+            @for (e of empleados(); track e.empleadoId) {
+              <option [ngValue]="e.empleadoId">{{ e.apellido }} {{ e.nombre }}</option>
+            }
+          </select>
+        </div>
+        @if (hayFiltro()) {
+          <div class="col-sm-2">
+            <button type="button" class="btn btn-link px-0" (click)="quitarFiltros()">Quitar filtros</button>
+          </div>
+        }
+      </form>
+
+      <p class="text-body-secondary small mb-2" aria-live="polite">
+        @if (!cargando() && !error()) {
+          {{ asignaciones().length }} asignación(es){{ hayFiltro() ? ' con el filtro aplicado' : '' }}
+        }
+      </p>
+
+      @if (cargando()) {
+        <div class="text-center py-5" role="status">
+          <div class="spinner-border text-primary" aria-hidden="true"></div>
+          <p class="mt-2 mb-0">Cargando asignaciones…</p>
+        </div>
+      } @else if (error(); as mensajeLista) {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+          <span>{{ mensajeLista }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="cargar()">Reintentar</button>
+        </div>
+      } @else if (asignaciones().length === 0) {
+        <div class="alert alert-secondary" role="status">
+          {{ hayFiltro() ? 'No hay asignaciones con el filtro aplicado.' : 'Aún no hay asignaciones registradas.' }}
+          Use el formulario para asignar un empleado.
+        </div>
+      } @else {
+        <div class="table-responsive shadow-sm rounded bg-white">
+          <table class="table table-hover align-middle mb-0 tabla-datos">
+            <caption class="visually-hidden">Asignaciones de empleados a departamentos</caption>
+            <thead class="table-dark">
+              <tr>
+                <th scope="col">Empleado</th>
+                <th scope="col">Departamento</th>
+                <th scope="col">Cargo</th>
+                <th scope="col">Desde</th>
+                <th scope="col" class="text-end">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of asignaciones(); track a.asignacionId) {
+                <tr>
+                  <th scope="row">
+                    <span class="d-block fw-semibold">{{ a.empleado }}</span>
+                    <span class="small text-body-secondary fw-normal">{{ a.email }}</span>
+                  </th>
+                  <td><span class="etiqueta-depto">{{ a.departamento }}</span></td>
+                  <td>{{ a.cargo }}</td>
+                  <td class="text-nowrap">{{ a.fechaAsignacion | date: 'dd/MM/yyyy' }}</td>
+                  <td class="acciones text-end">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [attr.aria-label]="'Quitar a ' + a.empleado + ' de ' + a.departamento"
+                      (click)="quitar(a)"
+                    >
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <p class="small text-body-secondary mt-3 mb-0">
+        ¿Falta alguien? <a routerLink="/empleados/nuevo">Registre un empleado</a> o
+        <a routerLink="/departamentos/nuevo">un departamento</a>.
+      </p>
+    </div>
+  </div>
+</div>

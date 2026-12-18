@@ -1,0 +1,60 @@
+<div class="container py-4 formulario-angosto">
+  <nav aria-label="Ruta de navegación">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/empleados">Empleados</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ esEdicion() ? 'Editar' : 'Nuevo' }}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 mb-1">{{ esEdicion() ? 'Editar empleado' : 'Nuevo empleado' }}</h1>
+  <p class="text-body-secondary">Todos los campos son obligatorios.</p>
+
+  @if (errorGeneral()) {
+    <div #resumen class="alert alert-danger" role="alert" tabindex="-1">{{ errorGeneral() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="text-center py-5" role="status">
+      <div class="spinner-border text-primary" aria-hidden="true"></div>
+      <p class="mt-2 mb-0">Cargando empleado…</p>
+    </div>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate class="card card-body border-0 shadow-sm">
+      <div class="row g-3">
+        @for (campo of campos; track campo.nombre) {
+          <div class="col-md-6">
+            <app-campo [control]="formulario.controls[campo.nombre]" [def]="campo" />
+          </div>
+        }
+      </div>
+
+      @if (esEdicion()) {
+        <div class="mt-4 pt-3 border-top">
+          <h2 class="h6 mb-2">Departamentos asignados</h2>
+          @for (depto of departamentos(); track depto) {
+            <span class="etiqueta-depto">{{ depto }}</span>
+          } @empty {
+            <span class="text-body-secondary small">Aún no está asignado a ningún departamento.</span>
+          }
+          <div class="mt-2">
+            <a [routerLink]="['/asignaciones']" [queryParams]="{ empleado: idNumerico() }" class="small">
+              Gestionar asignaciones de este empleado
+            </a>
+          </div>
+        </div>
+      }
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            Guardando…
+          } @else {
+            {{ esEdicion() ? 'Guardar cambios' : 'Registrar empleado' }}
+          }
+        </button>
+        <a routerLink="/empleados" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  }
+</div>

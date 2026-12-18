@@ -1,0 +1,91 @@
+.portada {
+  background: linear-gradient(135deg, var(--gris-oscuro) 0%, #464d55 100%);
+  color: #fff;
+  border-bottom: 4px solid var(--naranja);
+}
+
+.etiqueta {
+  color: #f4a261;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.texto-portada {
+  max-width: 40rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tarjeta-dato {
+  border: 0;
+  border-left: 4px solid var(--naranja);
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.06);
+  color: var(--bs-body-color);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tarjeta-dato:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1);
+}
+
+.tarjeta-dato.alerta {
+  border-left-color: #6c757d;
+}
+
+.numero {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.titulo-dato {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+
+.distribucion li + li {
+  margin-top: 0.35rem;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.fila:hover {
+  background: var(--naranja-suave);
+}
+
+.pista {
+  height: 0.6rem;
+  border-radius: 1rem;
+  background: #eceef1;
+  overflow: hidden;
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--naranja);
+}
+
+.cantidad {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-dato {
+    transition: none;
+  }
+}

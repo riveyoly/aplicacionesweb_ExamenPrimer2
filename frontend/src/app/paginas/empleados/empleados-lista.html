@@ -1,0 +1,109 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Empleados</h1>
+      <p class="text-body-secondary mb-0 small" aria-live="polite">
+        @if (!cargando() && !error()) {
+          {{ empleados().length }} empleado(s){{ busqueda() ? ' encontrados para "' + busqueda() + '"' : '' }}
+        }
+      </p>
+    </div>
+    <a routerLink="/empleados/nuevo" class="btn btn-primary">+ Nuevo empleado</a>
+  </div>
+
+  <form class="row g-2 mb-3" role="search" [formGroup]="filtro" (ngSubmit)="buscar()">
+    <div class="col-sm-8 col-md-6">
+      <label for="buscar" class="visually-hidden">Buscar por nombre, apellido o email</label>
+      <input
+        id="buscar"
+        type="search"
+        class="form-control"
+        placeholder="Buscar por nombre, apellido o email"
+        formControlName="texto"
+        maxlength="80"
+      />
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-primary" [disabled]="cargando()">Buscar</button>
+    </div>
+    @if (busqueda()) {
+      <div class="col-auto">
+        <button type="button" class="btn btn-link" (click)="limpiar()">Quitar filtro</button>
+      </div>
+    }
+  </form>
+
+  @if (cargando()) {
+    <div class="text-center py-5" role="status">
+      <div class="spinner-border text-primary" aria-hidden="true"></div>
+      <p class="mt-2 mb-0">Cargando empleados…</p>
+    </div>
+  } @else if (error(); as mensaje) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+      <span>{{ mensaje }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (empleados().length === 0) {
+    <div class="alert alert-secondary" role="status">
+      @if (busqueda()) {
+        No hay empleados que coincidan con la búsqueda.
+      } @else {
+        Aún no hay empleados. <a routerLink="/empleados/nuevo">Registre el primero</a>.
+      }
+    </div>
+  } @else {
+    <div class="table-responsive shadow-sm rounded bg-white">
+      <table class="table table-hover align-middle mb-0 tabla-datos">
+        <caption class="visually-hidden">Lista de empleados</caption>
+        <thead class="table-dark">
+          <tr>
+            <th scope="col">Apellido y nombre</th>
+            <th scope="col">Email</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Departamentos</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of empleados(); track e.empleadoId) {
+            <tr>
+              <th scope="row" class="fw-semibold">{{ e.apellido }} {{ e.nombre }}</th>
+              <td><a [href]="'mailto:' + e.email">{{ e.email }}</a></td>
+              <td class="text-nowrap">{{ e.telefono }}</td>
+              <td>
+                @for (depto of e.departamentos; track depto) {
+                  <span class="etiqueta-depto">{{ depto }}</span>
+                } @empty {
+                  <span class="text-body-secondary small">Sin departamento</span>
+                }
+              </td>
+              <td class="acciones text-end">
+                <a
+                  [routerLink]="['/asignaciones']"
+                  [queryParams]="{ empleado: e.empleadoId }"
+                  class="btn btn-sm btn-outline-secondary me-1"
+                  [attr.aria-label]="'Asignar departamento a ' + e.nombre + ' ' + e.apellido"
+                  >Asignar</a
+                >
+                <a
+                  [routerLink]="['/empleados', e.empleadoId, 'editar']"
+                  class="btn btn-sm btn-outline-primary me-1"
+                  [attr.aria-label]="'Editar a ' + e.nombre + ' ' + e.apellido"
+                  >Editar</a
+                >
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [attr.aria-label]="'Eliminar a ' + e.nombre + ' ' + e.apellido"
+                  (click)="eliminar(e)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

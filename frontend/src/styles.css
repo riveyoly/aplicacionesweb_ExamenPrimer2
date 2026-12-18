@@ -1,0 +1,88 @@
+/* Paleta gris + naranja (misma linea visual de las tareas anteriores) */
+:root {
+  --naranja: #e0701b;
+  --naranja-oscuro: #b85a12;
+  --naranja-suave: #fdf0e6;
+  --gris-oscuro: #2f343a;
+  --bs-primary: #e0701b;
+  --bs-primary-rgb: 224, 112, 27;
+  --bs-link-color: #b85a12;
+  --bs-link-color-rgb: 184, 90, 18;
+  --bs-link-hover-color: #8f450d;
+  --bs-body-bg: #f5f6f8;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--naranja);
+  --bs-btn-border-color: var(--naranja);
+  --bs-btn-hover-bg: var(--naranja-oscuro);
+  --bs-btn-hover-border-color: var(--naranja-oscuro);
+  --bs-btn-active-bg: #8f450d;
+  --bs-btn-active-border-color: #8f450d;
+  --bs-btn-disabled-bg: #e9a46e;
+  --bs-btn-disabled-border-color: #e9a46e;
+  --bs-btn-focus-shadow-rgb: 224, 112, 27;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--naranja-oscuro);
+  --bs-btn-border-color: var(--naranja);
+  --bs-btn-hover-bg: var(--naranja);
+  --bs-btn-hover-border-color: var(--naranja);
+  --bs-btn-active-bg: var(--naranja-oscuro);
+  --bs-btn-active-border-color: var(--naranja-oscuro);
+  --bs-btn-focus-shadow-rgb: 224, 112, 27;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #eea566;
+  box-shadow: 0 0 0 0.25rem rgba(224, 112, 27, 0.25);
+}
+
+.spinner-border.text-primary {
+  color: var(--naranja) !important;
+}
+
+.formulario-angosto {
+  max-width: 820px;
+}
+
+/* Etiqueta de departamento dentro de las tablas */
+.etiqueta-depto {
+  display: inline-block;
+  margin: 0.1rem 0.25rem 0.1rem 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 1rem;
+  background: var(--naranja-suave);
+  color: var(--naranja-oscuro);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.tabla-datos thead th {
+  white-space: nowrap;
+}
+
+.acciones {
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* Foco visible al navegar con teclado */
+:focus-visible {
+  outline: 3px solid rgba(224, 112, 27, 0.6);
+  outline-offset: 2px;
+}

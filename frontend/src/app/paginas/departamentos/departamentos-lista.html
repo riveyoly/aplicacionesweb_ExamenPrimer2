@@ -1,0 +1,106 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Departamentos</h1>
+      <p class="text-body-secondary mb-0 small" aria-live="polite">
+        @if (!cargando() && !error()) {
+          {{ departamentos().length }} departamento(s){{ busqueda() ? ' encontrados para "' + busqueda() + '"' : '' }}
+        }
+      </p>
+    </div>
+    <a routerLink="/departamentos/nuevo" class="btn btn-primary">+ Nuevo departamento</a>
+  </div>
+
+  <form class="row g-2 mb-3" role="search" [formGroup]="filtro" (ngSubmit)="buscar()">
+    <div class="col-sm-8 col-md-6">
+      <label for="buscar" class="visually-hidden">Buscar por nombre, ubicación o jefe</label>
+      <input
+        id="buscar"
+        type="search"
+        class="form-control"
+        placeholder="Buscar por nombre, ubicación o jefe"
+        formControlName="texto"
+        maxlength="80"
+      />
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-primary" [disabled]="cargando()">Buscar</button>
+    </div>
+    @if (busqueda()) {
+      <div class="col-auto">
+        <button type="button" class="btn btn-link" (click)="limpiar()">Quitar filtro</button>
+      </div>
+    }
+  </form>
+
+  @if (cargando()) {
+    <div class="text-center py-5" role="status">
+      <div class="spinner-border text-primary" aria-hidden="true"></div>
+      <p class="mt-2 mb-0">Cargando departamentos…</p>
+    </div>
+  } @else if (error(); as mensaje) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+      <span>{{ mensaje }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (departamentos().length === 0) {
+    <div class="alert alert-secondary" role="status">
+      @if (busqueda()) {
+        No hay departamentos que coincidan con la búsqueda.
+      } @else {
+        Aún no hay departamentos. <a routerLink="/departamentos/nuevo">Registre el primero</a>.
+      }
+    </div>
+  } @else {
+    <div class="table-responsive shadow-sm rounded bg-white">
+      <table class="table table-hover align-middle mb-0 tabla-datos">
+        <caption class="visually-hidden">Lista de departamentos</caption>
+        <thead class="table-dark">
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Ubicación</th>
+            <th scope="col">Jefe de departamento</th>
+            <th scope="col">Extensión</th>
+            <th scope="col" class="text-center">Empleados</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of departamentos(); track d.departamentoId) {
+            <tr>
+              <th scope="row" class="fw-semibold">{{ d.nombre }}</th>
+              <td>{{ d.ubicacion }}</td>
+              <td>{{ d.jefeDepartamento }}</td>
+              <td class="font-monospace">{{ d.extension }}</td>
+              <td class="text-center">
+                <a
+                  [routerLink]="['/asignaciones']"
+                  [queryParams]="{ departamento: d.departamentoId }"
+                  class="badge rounded-pill text-bg-light border text-decoration-none"
+                  [attr.aria-label]="'Ver los ' + d.totalEmpleados + ' empleados de ' + d.nombre"
+                  >{{ d.totalEmpleados }}</a
+                >
+              </td>
+              <td class="acciones text-end">
+                <a
+                  [routerLink]="['/departamentos', d.departamentoId, 'editar']"
+                  class="btn btn-sm btn-outline-primary me-1"
+                  [attr.aria-label]="'Editar ' + d.nombre"
+                  >Editar</a
+                >
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [attr.aria-label]="'Eliminar ' + d.nombre"
+                  (click)="eliminar(d)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

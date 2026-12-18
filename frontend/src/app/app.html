@@ -1,0 +1,16 @@
+<a class="saltar visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+
+<app-navbar />
+
+<main id="contenido" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="pie">
+  <div class="container small">
+    Sistema de Gestión de Empleados · Yolanda Rivera · {{ anio }}
+  </div>
+</footer>
+
+<app-notificaciones />
+<app-dialogo-confirmacion />

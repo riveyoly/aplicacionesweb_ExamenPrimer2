@@ -1,0 +1,94 @@
+<section class="portada">
+  <div class="container py-5">
+    <p class="text-uppercase small mb-2 etiqueta">Sistema de Gestión de Empleados</p>
+    <h1 class="display-5 fw-bold mb-3">Bienvenida YOLANDA</h1>
+    <p class="lead mb-4 texto-portada">
+      Administre los departamentos de la empresa, sus empleados y las asignaciones entre ellos.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      <a routerLink="/asignaciones" class="btn btn-primary">Asignar empleado</a>
+      <a routerLink="/empleados/nuevo" class="btn btn-outline-light">Nuevo empleado</a>
+      <a routerLink="/departamentos/nuevo" class="btn btn-outline-light">Nuevo departamento</a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-4">
+  @if (cargando()) {
+    <div class="text-center py-5" role="status">
+      <div class="spinner-border text-primary" aria-hidden="true"></div>
+      <p class="mt-2 mb-0">Cargando resumen…</p>
+    </div>
+  } @else if (error(); as mensaje) {
+    <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+      <span>{{ mensaje }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (resumen(); as r) {
+    <h2 class="visually-hidden">Resumen</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <a routerLink="/departamentos" class="card tarjeta-dato h-100 text-decoration-none">
+          <div class="card-body">
+            <span class="numero">{{ r.totalDepartamentos }}</span>
+            <span class="titulo-dato">Departamentos</span>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a routerLink="/empleados" class="card tarjeta-dato h-100 text-decoration-none">
+          <div class="card-body">
+            <span class="numero">{{ r.totalEmpleados }}</span>
+            <span class="titulo-dato">Empleados</span>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a routerLink="/asignaciones" class="card tarjeta-dato h-100 text-decoration-none">
+          <div class="card-body">
+            <span class="numero">{{ r.totalAsignaciones }}</span>
+            <span class="titulo-dato">Asignaciones</span>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a routerLink="/empleados" class="card tarjeta-dato h-100 text-decoration-none" [class.alerta]="r.empleadosSinDepartamento > 0">
+          <div class="card-body">
+            <span class="numero">{{ r.empleadosSinDepartamento }}</span>
+            <span class="titulo-dato">Empleados sin departamento</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <section class="card border-0 shadow-sm" aria-labelledby="titulo-distribucion">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+          <h2 id="titulo-distribucion" class="h5 mb-0">Empleados por departamento</h2>
+          <a routerLink="/departamentos" class="small">Ver departamentos</a>
+        </div>
+
+        @if (distribucion().length === 0) {
+          <p class="text-body-secondary mb-0">Aún no hay departamentos registrados.</p>
+        } @else {
+          <ul class="list-unstyled mb-0 distribucion">
+            @for (d of distribucion(); track d.departamentoId) {
+              <li>
+                <a [routerLink]="['/asignaciones']" [queryParams]="{ departamento: d.departamentoId }" class="fila">
+                  <span class="nombre-depto">{{ d.nombre }}</span>
+                  <span class="pista" aria-hidden="true">
+                    <span class="barra" [style.width.%]="ancho(d)"></span>
+                  </span>
+                  <span class="cantidad">
+                    {{ d.totalEmpleados }}
+                    <span class="visually-hidden">empleado(s)</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+  }
+</div>

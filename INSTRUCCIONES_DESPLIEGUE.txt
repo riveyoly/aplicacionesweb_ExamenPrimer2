@@ -1,0 +1,190 @@
+=====================================================================
+  INSTRUCCIONES DE DESPLIEGUE - SISTEMA DE GESTION DE EMPLEADOS
+  ANGULAR 20 + ASP.NET CORE (.NET 10) + POSTGRESQL
+  Examen - Yolanda Rivera - 17/12/2026
+=====================================================================
+
+QUE HACE EL SISTEMA
+-------------------
+1. Departamentos: listar, buscar, registrar, editar y eliminar.
+   Campos: departamento_id, nombre, ubicacion, jefe_departamento y
+   extension.
+2. Empleados: listar, buscar, registrar, editar y eliminar.
+   Campos: empleado_id, nombre, apellido, email y telefono.
+3. Asignaciones: asignar un empleado a uno o varios departamentos con
+   su cargo y fecha, filtrar por departamento o por empleado y quitar
+   una asignacion.
+4. Inicio: "Bienvenida YOLANDA" con los totales del sistema y los
+   empleados por departamento.
+
+Todas las operaciones de la base de datos se hacen con funciones
+(consultas) y procedimientos almacenados de PostgreSQL.
+
+Reglas que valida el sistema (en Angular, en la API y en la base):
+- Nombre de departamento y extension no se repiten.
+- El email del empleado no se repite (sin importar mayusculas).
+- Extension: solo numeros, de 2 a 6 digitos.
+- Telefono: de 7 a 20 caracteres (numeros, espacios, guiones y + al
+  inicio).
+- Un empleado no puede asignarse dos veces al mismo departamento.
+- La fecha de asignacion no puede ser futura.
+- Al eliminar un departamento o un empleado se eliminan tambien sus
+  asignaciones (la aplicacion pide confirmacion antes).
+
+
+CONTENIDO DE LA ENTREGA
+-----------------------
+ |-- INSTRUCCIONES_DESPLIEGUE.txt   Este archivo.
+ |-- base_datos/
+ |    |-- 00_crear_base_datos.sql   Crea la base gestion_empleados.
+ |    |-- 01_esquema.sql            Tablas departamentos, empleados y
+ |    |                             asignaciones.
+ |    |-- 02_procedimientos.sql     Funciones y procedimientos
+ |    |                             almacenados.
+ |    |-- 03_datos.sql              Datos de ejemplo (5 departamentos,
+ |    |                             8 empleados, 8 asignaciones).
+ |    `-- SCRIPT_BASE_DATOS_GESTION_EMPLEADOS.sql
+ |                                  Script unico (01 + 02 + 03).
+ |-- backend/                       API ASP.NET Core (.NET 10).
+ |    |-- .env.example              Plantilla de configuracion.
+ |    |-- GestionEmpleados.slnx     Solucion para Visual Studio.
+ |    `-- GestionEmpleados.Api/     Codigo fuente de la API
+ |                                  (Controllers, Servicios,
+ |                                  Repositorios, Modelos).
+ `-- frontend/                      Aplicacion Angular 20.
+
+
+REQUISITOS
+----------
+1. PostgreSQL 15 o superior y pgAdmin.
+2. SDK de .NET 10        (comprobar:  dotnet --list-sdks  -> 10.x)
+   o Visual Studio 2026 con "Desarrollo de ASP.NET y web".
+3. Node.js 22            (comprobar:  node --version)
+4. Google Chrome, Edge o Firefox.
+
+
+PASO 1 - CREAR LA BASE DE DATOS
+-------------------------------
+En pgAdmin, abrir el Query Tool sobre la base "postgres" y ejecutar
+(F5):
+   base_datos\00_crear_base_datos.sql
+
+
+PASO 2 - CREAR TABLAS, PROCEDIMIENTOS Y DATOS
+---------------------------------------------
+En pgAdmin, refrescar "Databases", seleccionar la base
+"gestion_empleados", abrir el Query Tool y ejecutar (F5) el script
+unico:
+   base_datos\SCRIPT_BASE_DATOS_GESTION_EMPLEADOS.sql
+
+(Tambien se pueden ejecutar por separado, en orden, los scripts 01,
+02 y 03.)
+
+Comprobar:
+   SELECT * FROM fn_listar_departamentos(NULL);   -> 5 departamentos
+   SELECT * FROM fn_listar_empleados(NULL);       -> 8 empleados
+   SELECT * FROM fn_resumen_general();            -> 5 | 8 | 8 | 1
+
+
+PASO 3 - CONFIGURAR LA CONEXION (.env)
+--------------------------------------
+1. En la carpeta backend, copiar .env.example como .env
+      En PowerShell:   cd backend
+                       copy .env.example .env
+2. Abrir .env con el Bloc de notas y completar:
+      POSTGRES_PASSWORD=la contrasena del usuario postgres
+   Si PostgreSQL no usa el puerto 5432, cambiar DB_PORT.
+   Si el usuario no es "postgres", cambiar POSTGRES_USER.
+3. Guardar.
+
+La contrasena solo se escribe en .env; no esta en el codigo fuente.
+
+
+PASO 4 - EJECUTAR LA API .NET
+-----------------------------
+En una terminal, dentro de la carpeta backend:
+
+   dotnet run --project GestionEmpleados.Api
+
+La API queda en http://localhost:5190. Comprobar en el navegador:
+   http://localhost:5190/api/salud
+      -> {"estado":"Saludable","baseDatos":"Conectada"}
+
+Con Visual Studio: abrir backend\GestionEmpleados.slnx, elegir el
+perfil "http" y presionar F5.
+
+Endpoints principales:
+   GET    /api/departamentos?buscar=      GET /api/departamentos/{id}
+   POST   /api/departamentos              PUT /api/departamentos/{id}
+   DELETE /api/departamentos/{id}
+   GET    /api/empleados?buscar=          GET /api/empleados/{id}
+   POST   /api/empleados                  PUT /api/empleados/{id}
+   DELETE /api/empleados/{id}
+   GET    /api/asignaciones?departamentoId=&empleadoId=
+   POST   /api/asignaciones               DELETE /api/asignaciones/{id}
+   GET    /api/resumen
+
+
+PASO 5 - EJECUTAR ANGULAR
+-------------------------
+Dejar la API en ejecucion y, en OTRA terminal, dentro de la carpeta
+frontend:
+
+   npm install
+   npm start
+
+Abrir en el navegador:   http://localhost:4200
+
+(npm start usa proxy.conf.json para enviar /api a la API en el puerto
+5190.)
+
+
+PASO 6 - PROBAR EL SISTEMA
+--------------------------
+1. Inicio: aparece "Bienvenida YOLANDA" con los totales
+   (5 departamentos, 8 empleados, 8 asignaciones, 1 sin departamento)
+   y las barras de empleados por departamento.
+2. Departamentos: buscar "piso", pulsar "+ Nuevo departamento" y
+   registrar uno (por ejemplo: Logistica, Bodega Norte, Ana Torres,
+   extension 640). Editarlo y luego eliminarlo (pide confirmacion).
+3. Probar las validaciones: dejar campos vacios, escribir una
+   extension con letras o repetir el nombre de un departamento
+   existente: el formulario muestra el error junto al campo.
+4. Empleados: registrar un empleado nuevo. Repetir el email
+   yolanda.rivera@empresa.com (aun en mayusculas) muestra que ya
+   existe.
+5. Asignaciones: elegir un empleado, un departamento, el cargo y la
+   fecha y pulsar "Asignar". Los departamentos donde el empleado ya
+   esta asignado aparecen deshabilitados. Usar los filtros por
+   departamento o empleado y "Quitar" una asignacion.
+6. En la lista de departamentos, el numero de empleados cambia segun
+   las asignaciones.
+
+
+SOLUCION DE PROBLEMAS
+---------------------
+- "password authentication failed for user postgres":
+     falta el archivo backend\.env (Paso 3) o revisar en el
+     POSTGRES_PASSWORD, POSTGRES_USER y DB_PORT.
+- "database gestion_empleados does not exist":  falta el Paso 1.
+- "function fn_listar_departamentos does not exist" o
+  "relation departamentos does not exist":
+     falta el Paso 2 (ejecutarlo sobre la base gestion_empleados, no
+     sobre "postgres").
+- Las tildes se ven mal en los datos: crear la base con el script
+  00 (usa codificacion UTF8) y volver a ejecutar el Paso 2.
+- "Base de datos no disponible" en la aplicacion: el servicio de
+     PostgreSQL esta detenido o los datos de .env no son correctos.
+     En Windows: Servicios > postgresql-x64-XX > Iniciar.
+- Angular muestra "No se pudo conectar con el servidor":
+     la API no esta en ejecucion (Paso 4) o no usa el puerto 5190.
+- "Port 4200 is already in use":
+     npm start -- --port 4300   y abrir http://localhost:4300
+- "Failed to bind to address http://127.0.0.1:5190" al iniciar la API:
+     ya hay otra API abierta en ese puerto; cerrarla (Ctrl + C en su
+     terminal) y volver a ejecutar.
+- "dotnet no se reconoce como un comando" o "npm no se reconoce":
+     falta instalar el SDK de .NET 10 o Node.js; cerrar y abrir la
+     terminal despues de instalar.
+- Para volver a los datos de ejemplo: ejecutar otra vez el script
+  unico del Paso 2 (borra y crea las tablas de nuevo).
